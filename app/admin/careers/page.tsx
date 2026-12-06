@@ -45,7 +45,7 @@ export default function AdminCareersOverview() {
         }
         if (appsRes.ok) {
           const aData = await appsRes.json();
-          setRecentApplications(aData.applications || []);
+          setRecentApplications(aData.applications || aData.items || []);
         }
       } catch (err) {
         console.error('Failed to load admin overview metrics', err);

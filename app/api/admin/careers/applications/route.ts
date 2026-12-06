@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     const offset = parseInt(searchParams.get('offset') || '0', 10);
 
     const result = await getAdminApplications({ status, job_id, search, limit, offset });
-    return NextResponse.json({ ok: true, ...result });
+    return NextResponse.json({ ok: true, applications: result.items, ...result });
   } catch (error: any) {
     console.error('[admin/careers/applications:GET] Error:', error);
     return NextResponse.json({ ok: false, error: error.message || 'Failed to fetch applications' }, { status: 500 });

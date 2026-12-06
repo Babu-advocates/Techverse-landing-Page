@@ -54,7 +54,7 @@ export default function AdminApplicationsPage() {
 
         if (appsRes.ok) {
           const aData = await appsRes.json();
-          setApplications(aData.applications || []);
+          setApplications(aData.applications || aData.items || []);
         }
         if (jobsRes.ok) {
           const jData = await jobsRes.json();
