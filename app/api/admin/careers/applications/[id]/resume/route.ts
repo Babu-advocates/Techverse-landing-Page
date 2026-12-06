@@ -14,7 +14,7 @@ export async function GET(
 
   try {
     const rows = await query(
-      `SELECT resume_file_path, resume_original_name, resume_mime_type 
+      `SELECT resume_file_path, resume_original_name, resume_mime_type, resume_data 
        FROM job_applications 
        WHERE id = $1`,
       [params.id]
@@ -24,8 +24,12 @@ export async function GET(
       return NextResponse.json({ ok: false, error: 'Application record not found.' }, { status: 404 });
     }
 
-    const { resume_file_path, resume_original_name, resume_mime_type } = rows[0];
-    const { buffer } = getResumeFileBuffer(resume_file_path);
+    const { resume_file_path, resume_original_name, resume_mime_type, resume_data } = rows[0];
+    const buffer = resume_data
+      ? Buffer.isBuffer(resume_data)
+        ? resume_data
+        : Buffer.from(resume_data)
+      : getResumeFileBuffer(resume_file_path).buffer;
 
     const safeName = encodeURIComponent(resume_original_name || 'candidate-resume.pdf');
 

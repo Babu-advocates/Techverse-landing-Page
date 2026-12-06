@@ -1227,13 +1227,15 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
 
 .contact-form__row {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+  min-width: 0;
+  width: 100%;
 }
 
 @media (min-width: 640px) {
   .contact-form__row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -1242,6 +1244,8 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
   flex-direction: column;
   gap: 6px;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .form-field label {
@@ -1333,6 +1337,8 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
 .custom-select-container {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .custom-select--open {
@@ -1349,6 +1355,8 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
 
 .custom-select-trigger {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1382,6 +1390,8 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
 }
 
 .custom-select-trigger__label {
+  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1761,6 +1771,16 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
   line-height: 1.5;
   padding: 14px 16px;
   border-radius: 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.contact-status span {
+  flex: 1;
+  min-width: 0;
 }
 
 .contact-status--ok {
@@ -3949,10 +3969,12 @@ html.lenis, html.lenis body { height: auto; }
   width: 100%;
   max-width: 680px;
   max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   padding: 36px 32px 32px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.15);
   border: 1px solid rgba(0, 0, 0, 0.08);
   overflow-y: auto;
+  overflow-x: hidden;
   margin: auto;
   animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -4026,6 +4048,7 @@ html.lenis, html.lenis body { height: auto; }
   display: flex;
   flex-direction: column;
   width: 100%;
+  min-width: 0;
 }
 
 .career-form-section-title {
@@ -4047,6 +4070,8 @@ html.lenis, html.lenis body { height: auto; }
 .career-file-dropzone {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .career-file-input {
@@ -4064,6 +4089,10 @@ html.lenis, html.lenis body { height: auto; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   padding: 24px 16px;
   background: #f8fafc;
   border: 2px dashed #cbd5e1;
@@ -4101,13 +4130,28 @@ html.lenis, html.lenis body { height: auto; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
+  min-width: 0;
   background: #f3e8ff;
   border: 1px solid #d8b4fe;
   color: #6b21a8;
-  padding: 6px 14px;
-  border-radius: 20px;
+  padding: 8px 14px;
+  border-radius: 16px;
   font-size: 13px;
   font-weight: 600;
+  text-align: left;
+}
+
+.career-file-chosen svg {
+  flex-shrink: 0;
+}
+
+.career-file-chosen span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
 }
 
 /* Consent Row */
@@ -4146,6 +4190,40 @@ html.lenis, html.lenis body { height: auto; }
   margin-top: 24px;
   padding-top: 18px;
   border-top: 1px solid #e2e8f0;
+}
+
+@media (max-width: 640px) {
+  .career-modal-backdrop {
+    padding: 12px 10px;
+  }
+
+  .career-modal-card {
+    padding: 24px 18px 20px;
+    border-radius: 16px;
+    max-height: calc(100dvh - 24px);
+  }
+
+  .career-modal-close {
+    top: 14px;
+    right: 14px;
+  }
+
+  .career-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .career-modal-footer .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .custom-phone-input-row {
+    padding: 0 10px;
+  }
+
+  .custom-phone-sep {
+    margin: 0 8px;
+  }
 }
 
 /* Success Screen */

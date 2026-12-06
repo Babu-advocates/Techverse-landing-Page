@@ -4,11 +4,6 @@ import path from 'path';
 // Private storage directory strictly outside public folder
 const STORAGE_DIR = path.resolve(process.cwd(), 'storage', 'resumes');
 
-// Ensure directory exists
-if (!fs.existsSync(STORAGE_DIR)) {
-  fs.mkdirSync(STORAGE_DIR, { recursive: true });
-}
-
 const ALLOWED_MIME_TYPES = [
   'application/pdf',
   'application/msword',
@@ -22,6 +17,7 @@ export async function saveResumeFile(file: File): Promise<{
   originalName: string;
   mimeType: string;
   size: number;
+  buffer: Buffer;
 }> {
   if (file.size > MAX_FILE_SIZE_BYTES) {
     throw new Error('Resume file exceeds maximum limit of 5 MB.');
@@ -48,9 +44,18 @@ export async function saveResumeFile(file: File): Promise<{
     }
   }
 
-  fs.writeFileSync(targetPath, buffer);
+  // Best-effort local disk write (skipped on read-only serverless filesystems like Vercel)
+  try {
+    if (!fs.existsSync(STORAGE_DIR)) {
+      fs.mkdirSync(STORAGE_DIR, { recursive: true });
+    }
+    fs.writeFileSync(targetPath, buffer);
+  } catch (err: any) {
+    if (err?.code !== 'EROFS' && err?.code !== 'EACCES') {
+      console.warn('[storage] Optional local disk write skipped:', err?.message);
+    }
+  }
 
-  // Return relative path for database storage
   const relativePath = path.join('storage', 'resumes', randomFileName);
 
   return {
@@ -58,6 +63,7 @@ export async function saveResumeFile(file: File): Promise<{
     originalName: file.name,
     mimeType,
     size: file.size,
+    buffer,
   };
 }
 
@@ -65,7 +71,6 @@ export function getResumeFileBuffer(relativeFilePath: string): {
   buffer: Buffer;
   fileName: string;
 } {
-  // Prevent path traversal attacks
   const normalized = path.normalize(relativeFilePath).replace(/^(\.\.[\/\\])+/, '');
   const absolutePath = path.resolve(process.cwd(), normalized);
 

@@ -248,6 +248,7 @@ export type ApplicationInput = {
   resume_original_name: string;
   resume_mime_type: string;
   resume_file_size: number;
+  resume_data?: Buffer;
   privacy_consent: boolean;
 };
 
@@ -288,7 +289,7 @@ export async function submitApplication(data: ApplicationInput): Promise<{
       employment_status, current_company, current_designation, expected_salary,
       notice_period, highest_qualification, skills, cover_letter, why_join,
       hear_about_us, resume_file_path, resume_original_name, resume_mime_type,
-      resume_file_size, application_status, source, privacy_consent, submitted_at
+      resume_file_size, resume_data, application_status, source, privacy_consent, submitted_at
     )
     VALUES (
       $1, $2, $3, $4, $5, $6,
@@ -296,7 +297,7 @@ export async function submitApplication(data: ApplicationInput): Promise<{
       $12, $13, $14, $15,
       $16, $17, $18, $19, $20,
       $21, $22, $23, $24,
-      $25, 'NEW', 'WEBSITE', $26, NOW()
+      $25, $26, 'NEW', 'WEBSITE', $27, NOW()
     )
     RETURNING *`,
     [
@@ -325,6 +326,7 @@ export async function submitApplication(data: ApplicationInput): Promise<{
       data.resume_original_name,
       data.resume_mime_type,
       data.resume_file_size,
+      data.resume_data || null,
       data.privacy_consent,
     ]
   );

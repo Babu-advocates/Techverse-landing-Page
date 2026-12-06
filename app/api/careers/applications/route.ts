@@ -90,6 +90,7 @@ export async function POST(req: NextRequest) {
       resume_original_name: savedFile.originalName,
       resume_mime_type: savedFile.mimeType,
       resume_file_size: savedFile.size,
+      resume_data: savedFile.buffer,
       privacy_consent: privacyConsent,
     });
 
