@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { MapPin, Briefcase, Clock, Calendar, ArrowRight, Sparkles, Building2 } from 'lucide-react';
 import type { Job } from '@/lib/careers';
+import { formatMonthlySalary } from '@/lib/salary';
 
 type Props = {
   job: Job;
@@ -38,12 +39,7 @@ export default function JobCard({ job, onApply }: Props) {
       ? `${job.min_experience}–${job.max_experience} yrs`
       : `${job.min_experience}+ yrs`;
 
-  const salaryText =
-    job.salary_min && job.salary_max
-      ? `${job.salary_currency === 'INR' ? '₹' : '$'}${(job.salary_min / 100000).toFixed(1)}L – ${(job.salary_max / 100000).toFixed(1)}L PA`
-      : job.salary_min
-      ? `${job.salary_currency === 'INR' ? '₹' : '$'}${(job.salary_min / 100000).toFixed(1)}L+ PA`
-      : null;
+  const salaryText = formatMonthlySalary(job.salary_min, job.salary_max, job.salary_currency);
 
   return (
     <div className="career-job-card">

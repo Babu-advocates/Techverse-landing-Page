@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Code2, Users, Rocket } from 'lucide-react';
+import { ArrowRight, Code2, Users, Rocket } from 'lucide-react';
 
 export default function CareersHero() {
   return (
@@ -43,12 +43,6 @@ export default function CareersHero() {
             <Users size={24} className="careers-perk-icon" />
             <h3>Hybrid Work Culture</h3>
             <p>Flexible schedules, ergonomic office spaces in Coimbatore, and seamless asynchronous collaboration tools.</p>
-          </div>
-
-          <div className="careers-perk-card">
-            <Sparkles size={24} className="careers-perk-icon" />
-            <h3>Comprehensive Benefits</h3>
-            <p>Competitive compensation, health insurance, annual performance bonuses, and learning stipends for certifications.</p>
           </div>
         </div>
       </div>

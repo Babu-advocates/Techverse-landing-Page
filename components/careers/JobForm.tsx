@@ -56,11 +56,22 @@ export default function JobForm({ initialJob, isEdit }: Props) {
   const [benefits, setBenefits] = useState(
     initialJob?.benefits ? initialJob.benefits.join('\n') : ''
   );
+  const toDateInputValue = (val: unknown): string => {
+    if (!val) return '';
+    if (val instanceof Date) return Number.isNaN(val.getTime()) ? '' : val.toISOString().slice(0, 10);
+    if (typeof val === 'string') {
+      if (/^\d{4}-\d{2}-\d{2}/.test(val)) return val.slice(0, 10);
+      const parsed = new Date(val);
+      return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
+    }
+    return '';
+  };
+
   const [openingDate, setOpeningDate] = useState(
-    initialJob?.opening_date ? initialJob.opening_date.slice(0, 10) : new Date().toISOString().slice(0, 10)
+    toDateInputValue(initialJob?.opening_date) || new Date().toISOString().slice(0, 10)
   );
   const [deadline, setDeadline] = useState(
-    initialJob?.application_deadline ? initialJob.application_deadline.slice(0, 10) : ''
+    toDateInputValue(initialJob?.application_deadline)
   );
   const [seoTitle, setSeoTitle] = useState(initialJob?.seo_title || '');
   const [seoDescription, setSeoDescription] = useState(initialJob?.seo_description || '');
@@ -480,24 +491,24 @@ export default function JobForm({ initialJob, isEdit }: Props) {
 
             <div className="admin-form-row" style={{ marginTop: 16 }}>
               <div className="admin-field-col">
-                <label className="admin-label">Salary Min (Annual)</label>
+                <label className="admin-label">Salary Min (Monthly)</label>
                 <input
                   type="number"
-                  step="50000"
+                  step="1000"
                   value={salaryMin}
                   onChange={(e) => setSalaryMin(e.target.value)}
-                  placeholder="600000"
+                  placeholder="15000"
                   className="admin-input"
                 />
               </div>
               <div className="admin-field-col">
-                <label className="admin-label">Salary Max (Annual)</label>
+                <label className="admin-label">Salary Max (Monthly)</label>
                 <input
                   type="number"
-                  step="50000"
+                  step="1000"
                   value={salaryMax}
                   onChange={(e) => setSalaryMax(e.target.value)}
-                  placeholder="1200000"
+                  placeholder="35000"
                   className="admin-input"
                 />
               </div>

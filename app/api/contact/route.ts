@@ -76,10 +76,9 @@ export async function POST(req: Request) {
 
     const toEmail = process.env.CONTACT_TO || 'contact@techverseinfotech.com';
 
-    // 1. Database persistence (zero lead loss safeguard)
-    let inquiryId: string | null = null;
-    try {
-      const rows = await query<{ id: string }>(
+    // 1. Run DB persistence and FormSubmit.co dispatch in parallel for minimal latency
+    const [dbResult, formSubmitResult] = await Promise.allSettled([
+      query<{ id: string }>(
         `INSERT INTO contact_inquiries (
           full_name, company, email, website_url, service, currency, budget, description, ip_address, delivery_status, delivery_provider
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'PENDING', 'FORMSUBMIT')
@@ -95,23 +94,10 @@ export async function POST(req: Request) {
           description,
           ip,
         ]
-      );
-      if (rows && rows.length > 0) {
-        inquiryId = rows[0].id;
-      }
-    } catch (dbErr) {
-      // Database logging failure should never prevent email dispatch
-      console.warn('[contact:db-save-warn]', dbErr);
-    }
-
-    // 2. Dispatch via FormSubmit.co (100% free, zero password/API key dependency)
-    let emailDispatched = false;
-    let dispatchError: string | null = null;
-
-    try {
-      const formSubmitEndpoint = `https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`;
-      const formSubmitRes = await fetch(formSubmitEndpoint, {
+      ),
+      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
         method: 'POST',
+        signal: AbortSignal.timeout(6000),
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -130,18 +116,26 @@ export async function POST(req: Request) {
           'Budget Range': budget || 'Not specified',
           'Project Requirements': description,
         }),
-      });
+      }),
+    ]);
 
-      if (formSubmitRes.ok) {
+    let inquiryId: string | null = null;
+    if (dbResult.status === 'fulfilled' && dbResult.value?.length > 0) {
+      inquiryId = dbResult.value[0].id;
+    } else if (dbResult.status === 'rejected') {
+      console.warn('[contact:db-save-warn]', dbResult.reason);
+    }
+
+    let emailDispatched = false;
+    if (formSubmitResult.status === 'fulfilled') {
+      if (formSubmitResult.value.ok) {
         emailDispatched = true;
       } else {
-        const errText = await formSubmitRes.text().catch(() => '');
-        dispatchError = `FormSubmit responded with HTTP ${formSubmitRes.status}: ${errText}`;
-        console.error('[contact:formsubmit-error]', dispatchError);
+        const errText = await formSubmitResult.value.text().catch(() => '');
+        console.error('[contact:formsubmit-error]', `HTTP ${formSubmitResult.value.status}: ${errText}`);
       }
-    } catch (fsErr: any) {
-      dispatchError = fsErr?.message || 'FormSubmit request failed';
-      console.error('[contact:formsubmit-exception]', fsErr);
+    } else {
+      console.error('[contact:formsubmit-exception]', formSubmitResult.reason);
     }
 
     // 3. Fallback: If RESEND_API_KEY is configured in the environment, also send via Resend

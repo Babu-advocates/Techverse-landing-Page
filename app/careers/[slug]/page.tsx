@@ -13,6 +13,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { getJobBySlug } from '@/lib/careers';
+import { formatMonthlySalary } from '@/lib/salary';
 import JobDetailsClient from '@/components/careers/JobDetailsClient';
 
 type Props = {
@@ -81,11 +82,8 @@ export default async function JobDetailPage({ params }: Props) {
       : `${job.min_experience}+ yrs`;
 
   const salaryText =
-    job.salary_min && job.salary_max
-      ? `${job.salary_currency === 'INR' ? '₹' : '$'}${(job.salary_min / 100000).toFixed(1)}L – ${(job.salary_max / 100000).toFixed(1)}L PA`
-      : job.salary_min
-      ? `${job.salary_currency === 'INR' ? '₹' : '$'}${(job.salary_min / 100000).toFixed(1)}L+ PA`
-      : 'Competitive / Industry Standard';
+    formatMonthlySalary(job.salary_min, job.salary_max, job.salary_currency) ||
+    'Competitive / Industry Standard';
 
   // Google JobPosting Schema JSON-LD
   const jsonLd = {
@@ -118,7 +116,7 @@ export default async function JobDetailPage({ params }: Props) {
             '@type': 'QuantitativeValue',
             minValue: job.salary_min,
             maxValue: job.salary_max || undefined,
-            unitText: 'YEAR',
+            unitText: 'MONTH',
           },
         }
       : undefined,

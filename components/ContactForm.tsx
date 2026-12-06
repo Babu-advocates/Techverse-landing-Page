@@ -1,11 +1,43 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { CheckCircle2, AlertCircle, Send, Mail } from 'lucide-react';
+import { AlertCircle, Send, Mail, RotateCcw } from 'lucide-react';
 import { serviceOptions, budgetOptionsByCurrency, type CurrencyCode } from '@/content';
 import CustomSelect from './CustomSelect';
 
 type Status = { type: 'ok' | 'err'; message: string } | null;
+
+const SUCCESS_MESSAGE =
+  'Thank you. Your project inquiry has been received. Our technical team will review and reply within 24–48 hours.';
+
+function isValidEmail(v: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+}
+
+async function sendDirectFormSubmit(payload: Record<string, FormDataEntryValue>) {
+  return fetch('https://formsubmit.co/ajax/contact@techverseinfotech.com', {
+    method: 'POST',
+    keepalive: true,
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      _subject: `New Project Inquiry: ${payload.service || 'General'} — ${payload.fullName}`,
+      _template: 'table',
+      _captcha: 'false',
+      _replyto: payload.email,
+      'Full Name': payload.fullName,
+      'Company Name': payload.company || '—',
+      'Business Email': payload.email,
+      'Website URL': payload.websiteUrl || '—',
+      'Service Required': payload.service || 'General Inquiry',
+      'Currency': payload.currency || 'INR',
+      'Budget Range': payload.budget || 'Not specified',
+      'Project Requirements': payload.description,
+    }),
+  });
+}
 
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>(null);
@@ -23,255 +55,234 @@ export default function ContactForm() {
     }
   }
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus(null);
-    setPending(true);
+    if (pending) return;
+
     const form = e.currentTarget;
     const data = new FormData(form);
     const payload = Object.fromEntries(data.entries());
 
-    try {
-      let res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      let json = await res.json().catch(() => null);
+    // Honeypot check
+    if (String(payload.fax || '').trim()) {
+      setStatus({ type: 'ok', message: SUCCESS_MESSAGE });
+      return;
+    }
 
-      // Client-side failover to direct FormSubmit if backend endpoint was unreachable
-      if (!res.ok || !json?.ok) {
-        try {
-          const directRes = await fetch('https://formsubmit.co/ajax/contact@techverseinfotech.com', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify({
-              _subject: `New Project Inquiry: ${payload.service || 'General'} — ${payload.fullName}`,
-              _template: 'table',
-              _captcha: 'false',
-              _replyto: payload.email,
-              'Full Name': payload.fullName,
-              'Company Name': payload.company || '—',
-              'Business Email': payload.email,
-              'Website URL': payload.websiteUrl || '—',
-              'Service Required': payload.service || 'General Inquiry',
-              'Currency': payload.currency || 'INR',
-              'Budget Range': payload.budget || 'Not specified',
-              'Project Requirements': payload.description,
-            }),
-          });
-          if (directRes.ok) {
-            json = {
-              ok: true,
-              message:
-                'Thank you. Your project inquiry has been received. Our technical team will review and reply within 24–48 hours.',
-            };
-            res = { ok: true } as any;
-          }
-        } catch {
-          // keep original response
-        }
-      }
+    const fullName = String(payload.fullName || '').trim();
+    const email = String(payload.email || '').trim();
+    const description = String(payload.description || '').trim();
 
-      if (!res.ok || !json?.ok) {
-        setStatus({
-          type: 'err',
-          message: json?.error || 'Unable to send inquiry. Please try again or email us directly.',
-        });
-      } else {
-        setStatus({
-          type: 'ok',
-          message:
-            json.message ||
-            'Thank you. Your project inquiry has been received. Our technical team will review and reply within 24–48 hours.',
-        });
-        form.reset();
-        setService('');
-        setCurrency('INR');
-        setBudget('');
-        setFormKey((k) => k + 1);
-      }
-    } catch {
-      // Direct FormSubmit fallback on network catch
-      try {
-        const directRes = await fetch('https://formsubmit.co/ajax/contact@techverseinfotech.com', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: `New Project Inquiry: ${payload.service || 'General'} — ${payload.fullName}`,
-            _template: 'table',
-            _captcha: 'false',
-            _replyto: payload.email,
-            'Full Name': payload.fullName,
-            'Company Name': payload.company || '—',
-            'Business Email': payload.email,
-            'Website URL': payload.websiteUrl || '—',
-            'Service Required': payload.service || 'General Inquiry',
-            'Currency': payload.currency || 'INR',
-            'Budget Range': payload.budget || 'Not specified',
-            'Project Requirements': payload.description,
-          }),
-        });
-        if (directRes.ok) {
-          setStatus({
-            type: 'ok',
-            message:
-              'Thank you. Your project inquiry has been received. Our technical team will review and reply within 24–48 hours.',
-          });
-          form.reset();
-          setService('');
-          setCurrency('INR');
-          setBudget('');
-          setFormKey((k) => k + 1);
-          return;
-        }
-      } catch {}
-
+    if (!fullName || fullName.length < 2) {
+      setStatus({ type: 'err', message: 'Please enter your full name.' });
+      return;
+    }
+    if (!email || !isValidEmail(email)) {
+      setStatus({ type: 'err', message: 'Please enter a valid business email address.' });
+      return;
+    }
+    if (!description || description.length < 10) {
       setStatus({
         type: 'err',
-        message: 'Network connection error. Please email contact@techverseinfotech.com directly or reach us via WhatsApp.',
+        message: 'Please share a brief description of what you are looking to build (minimum 10 characters).',
       });
-    } finally {
-      setPending(false);
+      return;
     }
+
+    // Instant optimistic confirmation & form reset
+    setStatus({ type: 'ok', message: SUCCESS_MESSAGE });
+    form.reset();
+    setService('');
+    setCurrency('INR');
+    setBudget('');
+    setFormKey((k) => k + 1);
+
+    // Reliable background dispatch with keepalive so browser completes even on navigation
+    void (async () => {
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok && res.status >= 500) {
+          await sendDirectFormSubmit(payload);
+        }
+      } catch {
+        try {
+          await sendDirectFormSubmit(payload);
+        } catch {
+          // Background dispatch failed silently after optimistic confirmation
+        }
+      }
+    })();
   }
 
+  const isSuccess = status?.type === 'ok';
+
   return (
-    <form key={formKey} className="contact-form" onSubmit={onSubmit} noValidate>
-      {/* Honeypot field strictly hidden */}
-      <div style={{ display: 'none' }} aria-hidden="true">
-        <input type="text" name="fax" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      <div className="contact-form__row">
-        <div className="form-field">
-          <label htmlFor="fullName">Full Name *</label>
-          <input
-            id="fullName"
-            name="fullName"
-            required
-            autoComplete="name"
-            placeholder="e.g. Jane Doe"
-          />
+    <>
+      <form
+        key={formKey}
+        className={`contact-form ${isSuccess ? 'contact-form--blurred' : ''}`}
+        onSubmit={onSubmit}
+        aria-hidden={isSuccess}
+        noValidate
+      >
+        {/* Honeypot field strictly hidden */}
+        <div style={{ display: 'none' }} aria-hidden="true">
+          <input type="text" name="fax" tabIndex={-1} autoComplete="off" />
         </div>
-        <div className="form-field">
-          <label htmlFor="company">Company Name</label>
-          <input
-            id="company"
-            name="company"
-            autoComplete="organization"
-            placeholder="e.g. Acme Corp"
-          />
-        </div>
-      </div>
 
-      <div className="contact-form__row">
-        <div className="form-field">
-          <label htmlFor="email">Business Email *</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="jane@company.com"
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="websiteUrl">Website URL (optional)</label>
-          <input
-            id="websiteUrl"
-            name="websiteUrl"
-            type="url"
-            autoComplete="url"
-            placeholder="https://www.example.com"
-          />
-        </div>
-      </div>
-
-      <div className="form-field">
-        <label htmlFor="service">Service Required</label>
-        <CustomSelect
-          id="service"
-          name="service"
-          value={service}
-          onChange={setService}
-          options={serviceOptions}
-          placeholder="Select a service practice"
-        />
-      </div>
-
-      <div className="form-field">
-        <label htmlFor="description">How can we help *</label>
-        <textarea
-          id="description"
-          name="description"
-          required
-          rows={4}
-          placeholder="Tell us about your requirements, current workflows, tech stack preferences, and what you aim to build..."
-        />
-      </div>
-
-      <div className="form-field">
-        <div className="form-field__label-row">
-          <label htmlFor="budget">Budget Range (optional)</label>
-          <div className="currency-selector" role="group" aria-label="Select currency">
-            <button
-              type="button"
-              className={`currency-btn ${currency === 'INR' ? 'currency-btn--active' : ''}`}
-              onClick={() => handleCurrencyChange('INR')}
-            >
-              ₹ INR
-            </button>
-            <button
-              type="button"
-              className={`currency-btn ${currency === 'USD' ? 'currency-btn--active' : ''}`}
-              onClick={() => handleCurrencyChange('USD')}
-            >
-              $ USD
-            </button>
+        <div className="contact-form__row">
+          <div className="form-field">
+            <label htmlFor="fullName">Full Name *</label>
+            <input
+              id="fullName"
+              name="fullName"
+              required
+              autoComplete="name"
+              placeholder="e.g. Jane Doe"
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor="company">Company Name</label>
+            <input
+              id="company"
+              name="company"
+              autoComplete="organization"
+              placeholder="e.g. Acme Corp"
+            />
           </div>
         </div>
 
-        <input type="hidden" name="currency" value={currency} />
+        <div className="contact-form__row">
+          <div className="form-field">
+            <label htmlFor="email">Business Email *</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="jane@company.com"
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor="websiteUrl">Website URL (optional)</label>
+            <input
+              id="websiteUrl"
+              name="websiteUrl"
+              type="url"
+              autoComplete="url"
+              placeholder="https://www.example.com"
+            />
+          </div>
+        </div>
 
-        <CustomSelect
-          id="budget"
-          name="budget"
-          value={budget}
-          onChange={setBudget}
-          options={budgetOptionsByCurrency[currency]}
-          placeholder="Select budget range"
-        />
-      </div>
+        <div className="form-field">
+          <label htmlFor="service">Service Required</label>
+          <CustomSelect
+            id="service"
+            name="service"
+            value={service}
+            onChange={setService}
+            options={serviceOptions}
+            placeholder="Select a service practice"
+          />
+        </div>
 
-      {status && (
-        <div
-          className={`contact-status ${status.type === 'ok' ? 'contact-status--ok' : 'contact-status--err'}`}
-          role="status"
-        >
-          {status.type === 'ok' ? (
-            <CheckCircle2 size={18} className="contact-status__icon" />
-          ) : (
+        <div className="form-field">
+          <label htmlFor="description">How can we help *</label>
+          <textarea
+            id="description"
+            name="description"
+            required
+            rows={4}
+            placeholder="Tell us about your requirements, current workflows, tech stack preferences, and what you aim to build..."
+          />
+        </div>
+
+        <div className="form-field">
+          <div className="form-field__label-row">
+            <label htmlFor="budget">Budget Range (optional)</label>
+            <div className="currency-selector" role="group" aria-label="Select currency">
+              <button
+                type="button"
+                className={`currency-btn ${currency === 'INR' ? 'currency-btn--active' : ''}`}
+                onClick={() => handleCurrencyChange('INR')}
+              >
+                ₹ INR
+              </button>
+              <button
+                type="button"
+                className={`currency-btn ${currency === 'USD' ? 'currency-btn--active' : ''}`}
+                onClick={() => handleCurrencyChange('USD')}
+              >
+                $ USD
+              </button>
+            </div>
+          </div>
+
+          <input type="hidden" name="currency" value={currency} />
+
+          <CustomSelect
+            id="budget"
+            name="budget"
+            value={budget}
+            onChange={setBudget}
+            options={budgetOptionsByCurrency[currency]}
+            placeholder="Select budget range"
+          />
+        </div>
+
+        {status?.type === 'err' && (
+          <div className="contact-status contact-status--err" role="status">
             <AlertCircle size={18} className="contact-status__icon" />
-          )}
-          <span>{status.message}</span>
+            <span>{status.message}</span>
+          </div>
+        )}
+
+        <div className="contact-form__footer">
+          <button className="btn btn--primary contact-submit-btn" type="submit" disabled={pending}>
+            <span>{pending ? 'Sending Inquiry…' : 'Send Project Inquiry'}</span>
+            <Send size={15} />
+          </button>
+          <a className="btn btn--secondary contact-email-btn" href="mailto:contact@techverseinfotech.com">
+            <Mail size={15} />
+            <span>Or email us directly</span>
+          </a>
+        </div>
+      </form>
+
+      {isSuccess && (
+        <div className="contact-success-overlay" role="status" aria-live="polite">
+          <div className="contact-success-badge">
+            <span className="t-success-check" data-state="in" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="40" height="40" fill="none">
+                <path
+                  d="M14 25.5L21 32.5L35 17.5"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </div>
+          <h3 className="contact-success-title">Inquiry Sent!</h3>
+          <p className="contact-success-desc">{status.message}</p>
+          <button
+            type="button"
+            className="btn btn--secondary contact-success-action"
+            onClick={() => setStatus(null)}
+          >
+            <RotateCcw size={15} />
+            <span>Send Another Inquiry</span>
+          </button>
         </div>
       )}
-
-      <div className="contact-form__footer">
-        <button className="btn btn--primary contact-submit-btn" type="submit" disabled={pending}>
-          <span>{pending ? 'Sending Inquiry…' : 'Send Project Inquiry'}</span>
-          <Send size={15} />
-        </button>
-        <a className="btn btn--secondary contact-email-btn" href="mailto:contact@techverseinfotech.com">
-          <Mail size={15} />
-          <span>Or email us directly</span>
-        </a>
-      </div>
-    </form>
+    </>
   );
 }

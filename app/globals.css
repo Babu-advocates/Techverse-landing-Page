@@ -29,6 +29,22 @@
   --r-lg: 22px;
   --r-pill: 999px;
   --nav-h: 72px;
+
+  /* Success check transition tokens */
+  --check-opacity-dur: 500ms;
+  --check-rotate-dur: 500ms;
+  --check-rotate-from: 80deg;
+  --check-bob-dur: 500ms;
+  --check-y-amount: 28px;
+  --check-blur-dur: 500ms;
+  --check-blur-from: 10px;
+  --check-path-dur: 500ms;
+  --check-path-delay: 80ms;
+  --check-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-opacity: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-rotate: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --check-ease-path: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1023,6 +1039,7 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
 }
 
 .contact-form-card {
+  position: relative;
   background: #ffffff;
   border: 1px solid var(--p-line);
   border-radius: 28px;
@@ -1036,6 +1053,176 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
   display: grid;
   gap: 18px;
   width: 100%;
+  transition: filter 350ms cubic-bezier(0.22, 1, 0.36, 1), transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 350ms ease;
+}
+
+.contact-form--blurred {
+  filter: blur(6px);
+  transform: scale(0.985);
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Contact Form Success Blur Overlay + Animated Check */
+.contact-success-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(28px, 4.5vw, 48px);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: contact-overlay-in 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes contact-overlay-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+.contact-success-badge {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 16px 34px -8px rgba(16, 185, 129, 0.45),
+    0 0 0 10px rgba(16, 185, 129, 0.12);
+  margin-bottom: 22px;
+  animation: contact-badge-pop 450ms cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+}
+
+@keyframes contact-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.t-success-check {
+  display: inline-block;
+  transform-origin: center;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+
+.t-success-check svg {
+  display: block;
+  overflow: visible;
+}
+
+.t-success-check svg path {
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+}
+
+.t-success-check[data-state="in"] {
+  animation:
+    t-check-fade   var(--check-opacity-dur) var(--check-ease-opacity) forwards,
+    t-check-rotate var(--check-rotate-dur)  var(--check-ease-rotate)  forwards,
+    t-check-blur   var(--check-blur-dur)    var(--check-ease-out)     forwards,
+    t-check-bob    var(--check-bob-dur)     var(--check-ease-bob)     forwards;
+}
+
+.t-success-check[data-state="in"] svg path {
+  animation: t-check-draw var(--check-path-dur) var(--check-ease-path) var(--check-path-delay, 0ms) forwards;
+}
+
+@keyframes t-check-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes t-check-rotate {
+  from { transform: rotate(var(--check-rotate-from)); }
+  to   { transform: rotate(0deg); }
+}
+@keyframes t-check-blur {
+  from { filter: blur(var(--check-blur-from)); }
+  to   { filter: blur(0); }
+}
+@keyframes t-check-bob {
+  from { translate: 0 var(--check-y-amount); }
+  to   { translate: 0 0; }
+}
+@keyframes t-check-draw { to { stroke-dashoffset: 0; } }
+
+.contact-success-title {
+  font-size: clamp(22px, 3vw, 26px);
+  font-weight: 700;
+  color: var(--p-ink);
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+  opacity: 0;
+  animation: contact-text-reveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+.contact-success-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--p-muted);
+  max-width: 44ch;
+  margin: 0 auto 24px;
+  opacity: 0;
+  animation: contact-text-reveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards;
+}
+
+.contact-success-action {
+  opacity: 0;
+  animation: contact-text-reveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 280ms forwards;
+}
+
+@keyframes contact-text-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-form,
+  .contact-success-overlay,
+  .contact-success-badge,
+  .t-success-check,
+  .t-success-check svg path,
+  .contact-success-title,
+  .contact-success-desc,
+  .contact-success-action {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    translate: none !important;
+    stroke-dashoffset: 0 !important;
+  }
 }
 
 .contact-form__row {
