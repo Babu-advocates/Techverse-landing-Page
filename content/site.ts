@@ -4,12 +4,12 @@ export const SITE = {
   email: 'contact@techverseinfotech.com',
   address: 'Tenkasi, Tamil Nadu, India',
   addressShort: 'Tenkasi, Tamilnadu',
-  phone: '+91 82483 29035',
-  phoneRaw: '+918248329035',
-  phoneDisplay: '82483 29035',
-  whatsappNumber: '918248329035',
+  phone: '+91 93614 82425',
+  phoneRaw: '+919361482425',
+  phoneDisplay: '93614 82425',
+  whatsappNumber: '919361482425',
   whatsappUrl:
-    'https://wa.me/918248329035?text=Hi%20Techverse%20Infotech,%20I%20would%20like%20to%20discuss%20a%20project.',
+    'https://wa.me/919361482425?text=Hi%20Techverse%20Infotech,%20I%20would%20like%20to%20discuss%20a%20project.',
   positioning: 'A Technology Solutions and AI Data Services Company.',
   tagline:
     'Building customized software, enterprise applications, AI-powered solutions, and reliable data services to help businesses innovate and grow.',
