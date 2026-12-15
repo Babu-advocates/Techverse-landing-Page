@@ -44,4 +44,5 @@ export const allRoutes = [
   '/industries',
   '/about',
   '/contact',
+  '/privacy-policy',
 ] as const;

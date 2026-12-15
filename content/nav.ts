@@ -42,4 +42,5 @@ export const footerQuickLinks: NavLink[] = [
   { label: 'Careers', href: '/careers' },
   { label: 'Industries', href: '/industries' },
   { label: 'Contact Us', href: '/contact' },
+  { label: 'Privacy Policy', href: '/privacy-policy' },
 ];

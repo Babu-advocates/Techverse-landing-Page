@@ -102,7 +102,12 @@ export default function Footer() {
           <div>
             © {year} {SITE.name}
           </div>
-          <div>{SITE.addressShort}</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center' }}>
+            <Link href="/privacy-policy" style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+              Privacy Policy
+            </Link>
+            <span>{SITE.addressShort}</span>
+          </div>
         </div>
       </div>
     </footer>

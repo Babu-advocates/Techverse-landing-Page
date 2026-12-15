@@ -8,3 +8,4 @@ export * from './faqs';
 export * from './homepage';
 export * from './seo';
 export * from './forms';
+export * from './privacy';
