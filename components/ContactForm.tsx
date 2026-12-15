@@ -89,6 +89,12 @@ export default function ContactForm() {
       return;
     }
 
+    // Track Meta Pixel Lead event on valid submission
+    if (typeof window !== 'undefined') {
+      const w = window as Window & { fbq?: (...args: unknown[]) => void };
+      w.fbq?.('track', 'Lead');
+    }
+
     // Instant optimistic confirmation & form reset
     setStatus({ type: 'ok', message: SUCCESS_MESSAGE });
     form.reset();
