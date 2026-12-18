@@ -13,6 +13,9 @@ import {
   Target,
   Cpu,
   FileCode,
+  Database,
+  CheckCheck,
+  Lock,
   Receipt,
   Users,
   Package,
@@ -46,11 +49,18 @@ type Props = {
 
 const DELIVERABLE_ICONS = [Code2, Layers, Workflow, ShieldCheck];
 
-const DELIVERABLE_HIGHLIGHTS = [
+const SOFTWARE_DELIVERABLE_HIGHLIGHTS = [
   'Technical Discovery & User Story Mapping',
   'Scalable Modular Architecture & DB Schemas',
   'Production-Hardened Implementation & APIs',
   'Automated Test Suites, CI/CD & Knowledge Transfer',
+];
+
+const DATA_DELIVERABLE_HIGHLIGHTS = [
+  'Guideline Calibration & Edge-Case Alignment',
+  'Dedicated Annotators & Domain-Specific Workflows',
+  'Multi-Tier Quality Review & Consistency Checks',
+  'Clean Schema Formatting & Verified Batch Delivery',
 ];
 
 const SYSTEM_ICONS: Record<string, LucideIcon> = {
@@ -82,6 +92,53 @@ const SYSTEM_ICONS: Record<string, LucideIcon> = {
 
 export default function ServiceDetail({ service, related, hubHref, hubLabel }: Props) {
   const isSoftware = hubHref.includes('/services');
+  const deliverableHighlights = isSoftware ? SOFTWARE_DELIVERABLE_HIGHLIGHTS : DATA_DELIVERABLE_HIGHLIGHTS;
+
+  const valueHighlights = isSoftware
+    ? [
+        {
+          icon: ShieldCheck,
+          title: 'Enterprise Security',
+          desc: 'Role-based access, encryption & auditability',
+        },
+        {
+          icon: Cpu,
+          title: 'Senior Engineers',
+          desc: 'Direct architectural oversight & transparency',
+        },
+        {
+          icon: FileCode,
+          title: '100% Client Ownership',
+          desc: 'Full IP, repository & deployment transfer',
+        },
+        {
+          icon: Workflow,
+          title: 'Milestone Cadence',
+          desc: 'Bi-weekly sprints with live staging builds',
+        },
+      ]
+    : [
+        {
+          icon: Lock,
+          title: 'Data Confidentiality',
+          desc: 'NDA-backed workflows, isolated storage & access control',
+        },
+        {
+          icon: CheckCheck,
+          title: 'Multi-Stage QA',
+          desc: 'Peer review, consensus checks & gold-standard audits',
+        },
+        {
+          icon: Database,
+          title: '100% Dataset Ownership',
+          desc: 'Full rights to labeled datasets, schemas & exports',
+        },
+        {
+          icon: Workflow,
+          title: 'Structured Delivery',
+          desc: 'Batch milestones with clear accuracy & SLA tracking',
+        },
+      ];
 
   return (
     <div className="service-detail-page">
@@ -117,45 +174,20 @@ export default function ServiceDetail({ service, related, hubHref, hubLabel }: P
 
           {/* Value Highlights Strip */}
           <div className="detail-highlights">
-            <div className="detail-highlight-card">
-              <div className="detail-highlight-icon">
-                <ShieldCheck size={18} />
-              </div>
-              <div className="detail-highlight-content">
-                <strong>Enterprise Security</strong>
-                <p>Role-based access, encryption &amp; auditability</p>
-              </div>
-            </div>
-
-            <div className="detail-highlight-card">
-              <div className="detail-highlight-icon">
-                <Cpu size={18} />
-              </div>
-              <div className="detail-highlight-content">
-                <strong>Senior Engineers</strong>
-                <p>Direct architectural oversight &amp; transparency</p>
-              </div>
-            </div>
-
-            <div className="detail-highlight-card">
-              <div className="detail-highlight-icon">
-                <FileCode size={18} />
-              </div>
-              <div className="detail-highlight-content">
-                <strong>100% Client Ownership</strong>
-                <p>Full IP, repository &amp; deployment transfer</p>
-              </div>
-            </div>
-
-            <div className="detail-highlight-card">
-              <div className="detail-highlight-icon">
-                <Workflow size={18} />
-              </div>
-              <div className="detail-highlight-content">
-                <strong>Milestone Cadence</strong>
-                <p>Bi-weekly sprints with live staging builds</p>
-              </div>
-            </div>
+            {valueHighlights.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="detail-highlight-card">
+                  <div className="detail-highlight-icon">
+                    <Icon size={18} />
+                  </div>
+                  <div className="detail-highlight-content">
+                    <strong>{item.title}</strong>
+                    <p>{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -198,16 +230,18 @@ export default function ServiceDetail({ service, related, hubHref, hubLabel }: P
         <div className="wrap">
           <div className="section-head section-head--left">
             <p className="t-label">Core Deliverables</p>
-            <h2>What We Engineer &amp; Deliver</h2>
+            <h2>{isSoftware ? 'What We Engineer & Deliver' : 'What We Prepare & Deliver'}</h2>
             <p className="lead">
-              Structured, production-grade outputs designed to integrate directly into your operations.
+              {isSoftware
+                ? 'Structured, production-grade outputs designed to integrate directly into your operations.'
+                : 'Structured, QA-verified dataset outputs formatted for direct model training and operations.'}
             </p>
           </div>
 
           <div className="deliverables-grid">
             {service.deliverables.map((d, i) => {
               const IconComponent = DELIVERABLE_ICONS[i % DELIVERABLE_ICONS.length];
-              const highlight = DELIVERABLE_HIGHLIGHTS[i % DELIVERABLE_HIGHLIGHTS.length];
+              const highlight = deliverableHighlights[i % deliverableHighlights.length];
               return (
                 <div key={d} className="deliverable-card">
                   <div className="deliverable-card__top">
@@ -221,8 +255,12 @@ export default function ServiceDetail({ service, related, hubHref, hubLabel }: P
                   <p className="deliverable-card__highlight">{highlight}</p>
 
                   <div className="deliverable-card__footer">
-                    <span className="deliverable-pill">Production Ready</span>
-                    <span className="deliverable-pill">Full Source Ownership</span>
+                    <span className="deliverable-pill">
+                      {isSoftware ? 'Production Ready' : 'QA Verified'}
+                    </span>
+                    <span className="deliverable-pill">
+                      {isSoftware ? 'Full Source Ownership' : 'Full Dataset Ownership'}
+                    </span>
                   </div>
                 </div>
               );
@@ -241,26 +279,31 @@ export default function ServiceDetail({ service, related, hubHref, hubLabel }: P
                 <Target size={14} />
                 <span>STRATEGIC FIT</span>
               </div>
-              <h3 className="detail-bento-card__title">Who this practice is engineered for</h3>
+              <h3 className="detail-bento-card__title">
+                {isSoftware ? 'Who this practice is engineered for' : 'Who this service is built for'}
+              </h3>
               <p className="detail-bento-card__lead">{service.audience}</p>
 
               <div className="detail-checklist">
-                <div className="detail-checklist__item">
-                  <CheckCircle2 size={18} className="text-purple flex-shrink-0" />
-                  <span>Organizations requiring bespoke systems where SaaS tools fall short</span>
-                </div>
-                <div className="detail-checklist__item">
-                  <CheckCircle2 size={18} className="text-purple flex-shrink-0" />
-                  <span>Teams replacing fragmented spreadsheets and manual internal bottlenecks</span>
-                </div>
-                <div className="detail-checklist__item">
-                  <CheckCircle2 size={18} className="text-purple flex-shrink-0" />
-                  <span>Businesses demanding high SLA uptime, data confidentiality, and compliance</span>
-                </div>
-                <div className="detail-checklist__item">
-                  <CheckCircle2 size={18} className="text-purple flex-shrink-0" />
-                  <span>Leaders who want clean code ownership without ongoing agency lock-in</span>
-                </div>
+                {(isSoftware
+                  ? [
+                      'Organizations requiring bespoke systems where SaaS tools fall short',
+                      'Teams replacing fragmented spreadsheets and manual internal bottlenecks',
+                      'Businesses demanding high SLA uptime, data confidentiality, and compliance',
+                      'Leaders who want clean code ownership without ongoing agency lock-in',
+                    ]
+                  : [
+                      'AI and ML teams needing consistent, guideline-aligned training datasets',
+                      'Operations teams digitizing, structuring, and validating high-volume records',
+                      'Organizations requiring NDA-backed confidentiality and isolated data handling',
+                      'Leaders scaling annotation throughput without building in-house labeling overhead',
+                    ]
+                ).map((point) => (
+                  <div key={point} className="detail-checklist__item">
+                    <CheckCircle2 size={18} className="text-purple flex-shrink-0" />
+                    <span>{point}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -274,29 +317,50 @@ export default function ServiceDetail({ service, related, hubHref, hubLabel }: P
               <p className="detail-bento-card__lead">{service.engagement}</p>
 
               <div className="detail-roadmap">
-                <div className="detail-roadmap__step">
-                  <div className="detail-roadmap__step-num">01</div>
-                  <div className="detail-roadmap__step-body">
-                    <strong>Discovery &amp; Architectural Scoping</strong>
-                    <p>Requirements workshops, API mapping, data schemas, and sprint roadmap planning.</p>
+                {(isSoftware
+                  ? [
+                      {
+                        step: '01',
+                        title: 'Discovery & Architectural Scoping',
+                        desc: 'Requirements workshops, API mapping, data schemas, and sprint roadmap planning.',
+                      },
+                      {
+                        step: '02',
+                        title: 'Iterative Build & Staging Reviews',
+                        desc: 'Bi-weekly engineering sprints with staging releases, demo reviews, and transparent code commits.',
+                      },
+                      {
+                        step: '03',
+                        title: 'Verification, Deployment & Handoff',
+                        desc: 'Automated regression testing, cloud deployment, security review, and team documentation transfer.',
+                      },
+                    ]
+                  : [
+                      {
+                        step: '01',
+                        title: 'Guideline Calibration & Pilot Batch',
+                        desc: 'Label taxonomy alignment, edge-case rules, and sample batch review before scaling.',
+                      },
+                      {
+                        step: '02',
+                        title: 'Production Annotation & QA Review',
+                        desc: 'Dedicated annotation throughput with multi-stage peer review and consensus checks.',
+                      },
+                      {
+                        step: '03',
+                        title: 'Validation, Formatting & Delivery',
+                        desc: 'Final schema validation, export in your target format, and ongoing batch iteration.',
+                      },
+                    ]
+                ).map((item) => (
+                  <div key={item.step} className="detail-roadmap__step">
+                    <div className="detail-roadmap__step-num">{item.step}</div>
+                    <div className="detail-roadmap__step-body">
+                      <strong>{item.title}</strong>
+                      <p>{item.desc}</p>
+                    </div>
                   </div>
-                </div>
-
-                <div className="detail-roadmap__step">
-                  <div className="detail-roadmap__step-num">02</div>
-                  <div className="detail-roadmap__step-body">
-                    <strong>Iterative Build &amp; Staging Reviews</strong>
-                    <p>Bi-weekly engineering sprints with staging releases, demo reviews, and transparent code commits.</p>
-                  </div>
-                </div>
-
-                <div className="detail-roadmap__step">
-                  <div className="detail-roadmap__step-num">03</div>
-                  <div className="detail-roadmap__step-body">
-                    <strong>Verification, Deployment &amp; Handoff</strong>
-                    <p>Automated regression testing, cloud deployment, security review, and team documentation transfer.</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           </div>
