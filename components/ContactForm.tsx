@@ -55,7 +55,7 @@ export default function ContactForm() {
     }
   }
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
 
@@ -89,22 +89,12 @@ export default function ContactForm() {
       return;
     }
 
-    // Track Meta Pixel Lead event on valid submission
-    if (typeof window !== 'undefined') {
-      const w = window as Window & { fbq?: (...args: unknown[]) => void };
-      w.fbq?.('track', 'Lead');
-    }
+    setPending(true);
+    setStatus(null);
 
-    // Instant optimistic confirmation & form reset
-    setStatus({ type: 'ok', message: SUCCESS_MESSAGE });
-    form.reset();
-    setService('');
-    setCurrency('INR');
-    setBudget('');
-    setFormKey((k) => k + 1);
+    try {
+      let emailDispatched = false;
 
-    // Reliable background dispatch with keepalive so browser completes even on navigation
-    void (async () => {
       try {
         const res = await fetch('/api/contact', {
           method: 'POST',
@@ -112,17 +102,61 @@ export default function ContactForm() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        if (!res.ok && res.status >= 500) {
-          await sendDirectFormSubmit(payload);
+        if (res.ok) {
+          const json = (await res.json().catch(() => null)) as { emailDispatched?: boolean } | null;
+          emailDispatched = Boolean(json?.emailDispatched);
         }
       } catch {
-        try {
-          await sendDirectFormSubmit(payload);
-        } catch {
-          // Background dispatch failed silently after optimistic confirmation
+        // Fall through to browser-side FormSubmit dispatch
+      }
+
+      // If server-side FormSubmit didn't confirm delivery, dispatch directly from browser
+      if (!emailDispatched) {
+        const directRes = await sendDirectFormSubmit(payload);
+        if (directRes.ok) {
+          const fsJson = (await directRes.json().catch(() => null)) as {
+            success?: boolean | string;
+            message?: string;
+          } | null;
+          if (fsJson?.success === true || fsJson?.success === 'true') {
+            emailDispatched = true;
+          } else if (fsJson?.message) {
+            setStatus({ type: 'err', message: fsJson.message });
+            return;
+          }
         }
       }
-    })();
+
+      if (!emailDispatched) {
+        setStatus({
+          type: 'err',
+          message:
+            'Unable to deliver your inquiry right now. Please try again or email us directly at contact@techverseinfotech.com.',
+        });
+        return;
+      }
+
+      // Track Meta Pixel Lead event on confirmed submission
+      if (typeof window !== 'undefined') {
+        const w = window as Window & { fbq?: (...args: unknown[]) => void };
+        w.fbq?.('track', 'Lead');
+      }
+
+      setStatus({ type: 'ok', message: SUCCESS_MESSAGE });
+      form.reset();
+      setService('');
+      setCurrency('INR');
+      setBudget('');
+      setFormKey((k) => k + 1);
+    } catch {
+      setStatus({
+        type: 'err',
+        message:
+          'Network error while sending your inquiry. Please try again or email us directly at contact@techverseinfotech.com.',
+      });
+    } finally {
+      setPending(false);
+    }
   }
 
   const isSuccess = status?.type === 'ok';

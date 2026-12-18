@@ -75,6 +75,8 @@ export async function POST(req: Request) {
     }
 
     const toEmail = process.env.CONTACT_TO || 'contact@techverseinfotech.com';
+    const requestOrigin = req.headers.get('origin') || 'https://techverseinfotech.com';
+    const requestReferer = req.headers.get('referer') || `${requestOrigin}/contact`;
 
     // 1. Run DB persistence and FormSubmit.co dispatch in parallel for minimal latency
     const [dbResult, formSubmitResult] = await Promise.allSettled([
@@ -101,6 +103,8 @@ export async function POST(req: Request) {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
+          Origin: requestOrigin,
+          Referer: requestReferer,
         },
         body: JSON.stringify({
           _subject: `New Project Inquiry: ${service || 'General'} — ${fullName}`,
@@ -129,7 +133,15 @@ export async function POST(req: Request) {
     let emailDispatched = false;
     if (formSubmitResult.status === 'fulfilled') {
       if (formSubmitResult.value.ok) {
-        emailDispatched = true;
+        const fsData = (await formSubmitResult.value.json().catch(() => null)) as {
+          success?: boolean | string;
+          message?: string;
+        } | null;
+        if (fsData?.success === true || fsData?.success === 'true') {
+          emailDispatched = true;
+        } else {
+          console.error('[contact:formsubmit-rejected]', fsData?.message || fsData);
+        }
       } else {
         const errText = await formSubmitResult.value.text().catch(() => '');
         console.error('[contact:formsubmit-error]', `HTTP ${formSubmitResult.value.status}: ${errText}`);
@@ -178,9 +190,9 @@ export async function POST(req: Request) {
       );
     }
 
-    // Always provide friendly user feedback
     return NextResponse.json({
       ok: true,
+      emailDispatched,
       message: 'Thank you. Your project inquiry has been received. Our technical team will review and reply within 24–48 hours.',
     });
   } catch (err) {
