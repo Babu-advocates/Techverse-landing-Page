@@ -52,6 +52,7 @@ export default function Services() {
                   <Link
                     className="ss-card__cta ss-card__cta--ghost"
                     href={`/contact?service=${encodeURIComponent(svc.formValue)}`}
+                    rel="nofollow"
                   >
                     Discuss project
                   </Link>

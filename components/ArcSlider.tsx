@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface ProjectCard {
   id: string;
@@ -205,7 +205,7 @@ export default function ArcSlider() {
           pointerEvents: 'none',
         }}
       >
-        <Sparkles size={14} className="text-violet-700" />
+
         <span>DRAG TO ROTATE PORTFOLIO</span>
       </div>
 

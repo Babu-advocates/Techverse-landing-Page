@@ -5,7 +5,6 @@ import {
   Globe,
   MapPin,
   ShieldCheck,
-  Sparkles,
   Layers,
 } from 'lucide-react';
 import CtaBand from './CtaBand';
@@ -76,7 +75,6 @@ export default function MarketPage({ market }: { market: MarketPageData }) {
             <div className="mk-snapshot__head">
               <span className="mk-snapshot__label">Market Snapshot</span>
               <span className="mk-snapshot__badge">
-                <Sparkles size={12} aria-hidden="true" />
                 Accepting Projects
               </span>
             </div>

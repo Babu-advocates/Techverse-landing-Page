@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Sparkles, FileText, CheckCircle2, ArrowRight, HelpCircle, Briefcase } from 'lucide-react';
+import { FileText, CheckCircle2, ArrowRight, HelpCircle, Briefcase } from 'lucide-react';
 import type { Job, JobDepartment } from '@/lib/careers';
 import JobCard from './JobCard';
 import JobFilters, { FilterState } from './JobFilters';

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Briefcase, Clock, Calendar, ArrowRight, Sparkles, Building2 } from 'lucide-react';
+import { MapPin, Briefcase, Clock, Calendar, ArrowRight, Building2 } from 'lucide-react';
 import type { Job } from '@/lib/careers';
 import { formatMonthlySalary } from '@/lib/salary';
 
@@ -85,7 +85,7 @@ export default function JobCard({ job, onApply }: Props) {
         </div>
         {job.vacancies > 0 && (
           <div className="career-job-card__spec-item">
-            <Sparkles size={14} />
+
             <span>{job.vacancies} {job.vacancies === 1 ? 'vacancy' : 'vacancies'}</span>
           </div>
         )}

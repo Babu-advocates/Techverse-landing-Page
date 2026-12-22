@@ -7,7 +7,6 @@ import {
   MapPin,
   Briefcase,
   Clock,
-  Sparkles,
   CheckCircle2,
   Calendar,
   Share2,
@@ -176,7 +175,7 @@ export default async function JobDetailPage({ params }: Props) {
                   <div className="career-detail__spec-col">
                     <span className="career-detail__spec-label">Compensation</span>
                     <span className="career-detail__spec-val">
-                      <Sparkles size={15} />
+
                       {salaryText}
                     </span>
                   </div>
@@ -287,7 +286,7 @@ export default async function JobDetailPage({ params }: Props) {
                     <div className="career-detail-benefits-grid">
                       {job.benefits.map((b, i) => (
                         <div key={i} className="career-detail-benefit-item">
-                          <Sparkles size={16} />
+
                           <span>{b}</span>
                         </div>
                       ))}

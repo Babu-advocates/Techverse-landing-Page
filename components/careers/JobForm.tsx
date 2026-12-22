@@ -9,7 +9,6 @@ import {
   Send,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
   HelpCircle,
 } from 'lucide-react';
 import type { Job, JobDepartment } from '@/lib/careers';
