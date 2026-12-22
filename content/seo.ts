@@ -14,7 +14,8 @@ export function buildMetadata(seo: SeoMeta): Metadata {
       url,
       siteName: SITE.name,
       images: [{ url: '/images/techverse-logo.jpg', width: 1200, height: 630, alt: SITE.name }],
-      locale: 'en_US',
+      locale: 'en_IN',
+      alternateLocale: ['en_US', 'en_GB', 'en_AU'],
       type: 'website',
     },
     twitter: {
@@ -44,5 +45,12 @@ export const allRoutes = [
   '/industries',
   '/about',
   '/contact',
+  '/software-company-south-tamil-nadu',
+  '/software-company-tamil-nadu',
+  '/markets/usa',
+  '/markets/uk',
+  '/markets/dubai',
+  '/markets/australia',
+  '/markets/africa',
   '/privacy-policy',
 ] as const;

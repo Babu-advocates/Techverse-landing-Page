@@ -1,0 +1,48 @@
+# Techverse Infotech
+
+> Techverse Infotech is a custom software development, enterprise ERP, mobile app, AI automation, and AI data services company based in Tenkasi, Tamil Nadu, India — serving clients across South Tamil Nadu, Tamil Nadu, India, and international markets including the USA, UK, Dubai (UAE), Australia, and Africa.
+
+## Company Overview
+- **Name**: Techverse Infotech
+- **Headquarters**: Tenkasi, Tamil Nadu, India
+- **Website**: https://techverseinfotech.com
+- **Email**: contact@techverseinfotech.com
+- **Phone / WhatsApp**: +91 93614 82425
+- **Positioning**: A Technology Solutions and AI Data Services Company.
+
+## Service Regions (Regional & Global)
+- **South Tamil Nadu**: Tenkasi, Tirunelveli, Thoothukudi (Tuticorin), Madurai, Virudhunagar, Kanyakumari (Nagercoil), Ramanathapuram, Sivagangai
+- **Tamil Nadu & India**: Chennai, Coimbatore, and pan-India enterprise clients
+- **International Markets**: United States (USA), United Kingdom (UK), Dubai (United Arab Emirates), Australia, and Africa
+
+## Core Software Engineering Services
+- [Custom Software Development](https://techverseinfotech.com/services/custom-software-development): Tailor-made web applications, business portals, SaaS products, and workflow automation.
+- [ERP Development](https://techverseinfotech.com/services/erp-development): End-to-end enterprise resource planning, inventory, billing, HR, and multi-branch operations systems.
+- [Mobile App Development](https://techverseinfotech.com/services/mobile-app-development): Cross-platform and native Android & iOS applications built for scale.
+- [AI Development & Automation](https://techverseinfotech.com/services/ai-development-automation): LLM integrations, AI agents, intelligent document processing, and business process automation.
+
+## AI Data Services
+- [AI Data Services Overview](https://techverseinfotech.com/ai-data-services)
+- [Data Annotation](https://techverseinfotech.com/ai-data-services/data-annotation)
+- [Data Labelling](https://techverseinfotech.com/ai-data-services/data-labelling)
+- [Image & Video Annotation](https://techverseinfotech.com/ai-data-services/image-video-annotation)
+- [AI Training Data](https://techverseinfotech.com/ai-data-services/ai-training-data)
+- [Data Collection](https://techverseinfotech.com/ai-data-services/data-collection)
+- [Data Entry & Processing](https://techverseinfotech.com/ai-data-services/data-entry-processing)
+- [Data Quality & Validation](https://techverseinfotech.com/ai-data-services/data-quality-validation)
+
+## Key Pages
+- [Home](https://techverseinfotech.com/)
+- [About](https://techverseinfotech.com/about)
+- [Industries](https://techverseinfotech.com/industries)
+- [Contact](https://techverseinfotech.com/contact)
+- [Sitemap](https://techverseinfotech.com/sitemap.xml)
+
+## Regional & International Landing Pages
+- [Software Solutions in South Tamil Nadu](https://techverseinfotech.com/software-company-south-tamil-nadu)
+- [Software Development Company in Tamil Nadu](https://techverseinfotech.com/software-company-tamil-nadu)
+- [Software & AI Partner for USA](https://techverseinfotech.com/markets/usa)
+- [Software & AI Solutions for UK](https://techverseinfotech.com/markets/uk)
+- [Software & AI Solutions for Dubai & UAE](https://techverseinfotech.com/markets/dubai)
+- [Software & AI Data Services for Australia](https://techverseinfotech.com/markets/australia)
+- [Software & ERP Solutions for Africa](https://techverseinfotech.com/markets/africa)

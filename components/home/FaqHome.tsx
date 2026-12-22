@@ -20,8 +20,25 @@ function FaqGroup({ title, items }: { title: string; items: { q: string; a: stri
 }
 
 export default function FaqHome() {
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [...softwareFaqs.slice(0, 5), ...dataFaqs.slice(0, 5)].map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  };
+
   return (
     <section className="section section--surface" id="questions" aria-labelledby="questions-h">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       <div className="wrap">
         <div className="section-head">
           <p className="t-label">Questions</p>
