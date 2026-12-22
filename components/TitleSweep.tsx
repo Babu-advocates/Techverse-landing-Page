@@ -44,31 +44,35 @@ export default function TitleSweep({
       return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
     };
 
-    let frameId: number;
+    let frameId = 0;
     let observer: IntersectionObserver;
     let isVisible = false;
+    let lastProgress = -1;
 
     const updateChars = () => {
+      frameId = 0;
       if (!isVisible) return;
 
       const rect = el.getBoundingClientRect();
       const windowH = window.innerHeight || 800;
-      
+
       // Calculate scroll progress through the element: 0 when entering bottom, 1 when leaving top
       const progress = Math.max(0, Math.min(1, (windowH - rect.top) / (windowH + rect.height * 0.7)));
+      if (Math.abs(progress - lastProgress) < 0.005) return;
+      lastProgress = progress;
 
       chars.forEach((char, idx) => {
         const charOffset = idx / chars.length;
-        // Wave sweep effect centered around current scroll progress
-        const wave = Math.sin((progress * Math.PI) + (charOffset * 0.6));
         const color = spectrum(progress * 0.8 + (charOffset * 0.3));
-        
         char.style.color = color;
         if (progress > 0.15) {
           char.style.opacity = '1';
         }
       });
+    };
 
+    const scheduleUpdate = () => {
+      if (!isVisible || frameId) return;
       frameId = requestAnimationFrame(updateChars);
     };
 
@@ -76,10 +80,14 @@ export default function TitleSweep({
       entries.forEach((entry) => {
         isVisible = entry.isIntersecting;
         if (isVisible) {
-          cancelAnimationFrame(frameId);
-          frameId = requestAnimationFrame(updateChars);
+          scheduleUpdate();
+          window.addEventListener('scroll', scheduleUpdate, { passive: true });
         } else {
-          cancelAnimationFrame(frameId);
+          window.removeEventListener('scroll', scheduleUpdate);
+          if (frameId) {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+          }
         }
       });
     }, { threshold: 0.05 });
@@ -87,6 +95,7 @@ export default function TitleSweep({
     observer.observe(el);
 
     return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
       observer.disconnect();
       cancelAnimationFrame(frameId);
     };

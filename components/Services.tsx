@@ -47,7 +47,7 @@ export default function Services() {
                 <p className="ss-card__copy">{svc.intro}</p>
                 <div className="ss-card__actions">
                   <Link className="ss-card__cta" href={svc.seo.path}>
-                    Learn more
+                    Learn more<span className="sr-only"> about {svc.title}</span>
                   </Link>
                   <Link
                     className="ss-card__cta ss-card__cta--ghost"

@@ -2,9 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type Lenis from 'lenis';
 
 type TickListener = () => void;
 
@@ -35,7 +33,6 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (isAdmin) return;
-    gsap.registerPlugin(ScrollTrigger);
 
     const tickListeners = new Set<TickListener>();
 
@@ -49,7 +46,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     };
 
     if (!shouldUseLenis()) {
-      // Native mobile scroll: drive stack listeners from rAF on scroll
+      // Native mobile scroll: drive stack listeners from rAF on scroll (no Lenis/GSAP download)
       let raf = 0;
       const onScroll = () => {
         if (raf) return;
@@ -69,34 +66,73 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       };
     }
 
-    const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1,
-      syncTouch: false,
-    });
+    let cancelled = false;
+    let cleanupFns: Array<() => void> = [];
 
-    lenisRef.current = lenis;
-    window.__techverseLenis = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
+    const init = async () => {
+      const [{ default: LenisCtor }, { default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import('lenis'),
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+      ]);
+      if (cancelled) return;
 
-    const tickerCallback = (time: number) => {
-      lenis.raf(time * 1000);
-      tickListeners.forEach((fn) => fn());
+      gsap.registerPlugin(ScrollTrigger);
+
+      const lenis = new LenisCtor({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 1.0,
+        touchMultiplier: 1,
+        syncTouch: false,
+      });
+
+      lenisRef.current = lenis;
+      window.__techverseLenis = lenis;
+      lenis.on('scroll', ScrollTrigger.update);
+
+      const tickerCallback = (time: number) => {
+        lenis.raf(time * 1000);
+        tickListeners.forEach((fn) => fn());
+      };
+
+      gsap.ticker.add(tickerCallback);
+      gsap.ticker.lagSmoothing(0);
+
+      cleanupFns.push(() => {
+        gsap.ticker.remove(tickerCallback);
+        if (window.__techverseLenis === lenis) window.__techverseLenis = null;
+        lenis.destroy();
+        lenisRef.current = null;
+      });
     };
 
-    gsap.ticker.add(tickerCallback);
-    gsap.ticker.lagSmoothing(0);
+    const scheduleInit = () => {
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        const id = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
+          () => { void init(); },
+          { timeout: 1500 },
+        );
+        cleanupFns.push(() => {
+          if ('cancelIdleCallback' in window) {
+            (window as unknown as { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(id);
+          }
+        });
+      } else {
+        const t = window.setTimeout(() => { void init(); }, 150);
+        cleanupFns.push(() => window.clearTimeout(t));
+      }
+    };
+
+    scheduleInit();
 
     return () => {
-      gsap.ticker.remove(tickerCallback);
-      if (window.__techverseLenis === lenis) window.__techverseLenis = null;
+      cancelled = true;
+      cleanupFns.forEach((fn) => fn());
       window.__techverseLenisTick = undefined;
-      lenis.destroy();
-      lenisRef.current = null;
+      window.__techverseLenis = null;
     };
   }, [isAdmin]);
 

@@ -5,7 +5,7 @@
   --p-bg: #f7f7f5;
   --p-surface: #efeee9;
   --p-ink: #121212;
-  --p-muted: #5a5a56;
+  --p-muted: #4b4b47;
   --p-accent: #121212;
   --p-accent-ink: #f7f7f5;
   --p-action: #121212;
@@ -13,7 +13,7 @@
   --p-inv-bg: #121212;
   --p-inv-surface: #1c1c1c;
   --p-inv-ink: #f7f7f5;
-  --p-inv-muted: #a8a8a3;
+  --p-inv-muted: #c2c2bd;
   --p-line: rgba(18, 18, 18, 0.1);
   --p-glass: rgba(255, 255, 255, 0.72);
 
@@ -912,7 +912,7 @@ h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.0
   gap: 10px;
   align-content: start;
 }
-.site-footer__col h4 {
+.site-footer__col .footer-col-title {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -5834,4 +5834,17 @@ html.lenis, html.lenis body { height: auto; }
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Screen-reader only utility for accessible descriptive links */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

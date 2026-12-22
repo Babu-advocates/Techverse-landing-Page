@@ -47,7 +47,7 @@ export default function Footer() {
           </div>
 
           <div className="site-footer__col">
-            <h4>Company</h4>
+            <p className="footer-col-title">Company</p>
             {footerQuickLinks.map((l) => (
               <Link key={l.href} href={l.href}>
                 {l.label}
@@ -56,7 +56,7 @@ export default function Footer() {
           </div>
 
           <div className="site-footer__col">
-            <h4>Software</h4>
+            <p className="footer-col-title">Software</p>
             {softwareNav.items.slice(0, 5).map((l) => (
               <Link key={l.href} href={l.href}>
                 {l.label.replace(' & Business Management Systems', '').replace(' Development', '')}
@@ -65,7 +65,7 @@ export default function Footer() {
           </div>
 
           <div className="site-footer__col">
-            <h4>AI data</h4>
+            <p className="footer-col-title">AI data</p>
             {dataNav.items.slice(0, 5).map((l) => (
               <Link key={l.href} href={l.href}>
                 {l.label}
@@ -74,7 +74,7 @@ export default function Footer() {
           </div>
 
           <div className="site-footer__col">
-            <h4>Contact</h4>
+            <p className="footer-col-title">Contact</p>
             <a href={`mailto:${SITE.email}`} style={{ display: 'block', marginBottom: 8 }}>
               {SITE.email}
             </a>

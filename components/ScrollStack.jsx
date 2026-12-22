@@ -92,29 +92,20 @@ const ScrollStack = ({
     const vv = typeof window !== 'undefined' ? window.visualViewport : null;
     layoutHeightRef.current = Math.round(vv?.height || window.innerHeight);
 
-    const prev = cards.map((card) => card.style.transform);
-    cards.forEach((card) => {
-      card.style.transform = 'none';
-    });
-    void scrollerRef.current?.offsetHeight;
+    const getDocTop = (el) => {
+      let top = 0;
+      let node = el;
+      while (node) {
+        top += node.offsetTop || 0;
+        node = node.offsetParent;
+      }
+      return Math.round(top);
+    };
 
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    cardOffsetsRef.current = cards.map((card) => {
-      const rect = card.getBoundingClientRect();
-      return Math.round(rect.top + scrollY);
-    });
+    cardOffsetsRef.current = cards.map((card) => getDocTop(card));
 
     const endEl = scrollerRef.current?.querySelector('.scroll-stack-end');
-    if (endEl) {
-      const rect = endEl.getBoundingClientRect();
-      endOffsetRef.current = Math.round(rect.top + scrollY);
-    } else {
-      endOffsetRef.current = 0;
-    }
-
-    cards.forEach((card, i) => {
-      card.style.transform = prev[i] || '';
-    });
+    endOffsetRef.current = endEl ? getDocTop(endEl) : 0;
   }, []);
 
   const getScrollTop = useCallback(() => {
