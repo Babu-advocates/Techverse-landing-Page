@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { buildMetadata, homeSeo } from '@/content';
 import HomeHero from '@/components/home/HomeHero';
 import WhatWeDo from '@/components/home/WhatWeDo';
-import Services from '@/components/Services';
-import Products from '@/components/home/Products';
-import WhyChoose from '@/components/home/WhyChoose';
-import IndustriesHome from '@/components/home/IndustriesHome';
-import ProcessHome from '@/components/home/ProcessHome';
-import AboutTeaser from '@/components/home/AboutTeaser';
-import FaqHome from '@/components/home/FaqHome';
-import ContactTeaser from '@/components/home/ContactTeaser';
+
+const Services = dynamic(() => import('@/components/Services'));
+const Products = dynamic(() => import('@/components/home/Products'));
+const WhyChoose = dynamic(() => import('@/components/home/WhyChoose'));
+const IndustriesHome = dynamic(() => import('@/components/home/IndustriesHome'));
+const ProcessHome = dynamic(() => import('@/components/home/ProcessHome'));
+const AboutTeaser = dynamic(() => import('@/components/home/AboutTeaser'));
+const FaqHome = dynamic(() => import('@/components/home/FaqHome'));
+const ContactTeaser = dynamic(() => import('@/components/home/ContactTeaser'));
 
 export const metadata: Metadata = buildMetadata(homeSeo);
 

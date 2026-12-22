@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "description": "Techverse Infotech - Ultra-high-end landing website with motion physics and advanced SEO",
   "private": true,
+  "browserslist": [
+    "defaults and supports es6-module",
+    "not op_mini all",
+    "not ie 11",
+    "not dead"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
