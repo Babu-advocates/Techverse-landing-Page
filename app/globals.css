@@ -5848,3 +5848,13 @@ html.lenis, html.lenis body { height: auto; }
   white-space: nowrap;
   border: 0;
 }
+
+/* Defer off-screen rendering for lower main-thread work */
+#products,
+#why,
+#industries,
+#process,
+#questions {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
