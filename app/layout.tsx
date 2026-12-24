@@ -72,6 +72,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         email: SITE.email,
         telephone: SITE.phone,
         priceRange: '$$',
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: SITE.phone,
+          contactType: 'sales',
+          email: SITE.email,
+          areaServed: ['IN', 'US', 'GB', 'AE', 'AU'],
+          availableLanguage: ['English', 'Tamil'],
+        },
         address: {
           '@type': 'PostalAddress',
           addressLocality: 'Tenkasi',

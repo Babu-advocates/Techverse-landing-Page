@@ -43,7 +43,7 @@ const projects: ProjectCard[] = [
     metric: '1.2M+',
     metricLabel: 'Active Patients',
     description: 'HIPAA-compliant diagnostic dashboard analyzing wearable bio-metrics in real time with predictive alerts.',
-    gradient: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+    gradient: 'linear-gradient(135deg, #065f46 0%, #047857 100%)',
   },
   {
     id: '4',
