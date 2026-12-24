@@ -37,7 +37,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import CtaBand from './CtaBand';
-import type { ServiceItem } from '@/content';
+import { SITE, type ServiceItem } from '@/content';
 
 type Props = {
   service: ServiceItem;
@@ -139,8 +139,52 @@ export default function ServiceDetail({ service, related, hubHref, hubLabel }: P
         },
       ];
 
+  const serviceSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+          { '@type': 'ListItem', position: 2, name: hubLabel, item: `${SITE.url}${hubHref}` },
+          { '@type': 'ListItem', position: 3, name: service.title, item: `${SITE.url}${service.seo.path}` },
+        ],
+      },
+      {
+        '@type': 'Service',
+        name: service.title,
+        serviceType: service.title,
+        description: service.seo.description || service.intro,
+        url: `${SITE.url}${service.seo.path}`,
+        provider: { '@id': `${SITE.url}/#organization` },
+        areaServed: [
+          'Tenkasi',
+          'Tirunelveli',
+          'Thoothukudi',
+          'Madurai',
+          'Virudhunagar',
+          'Nagercoil',
+          'Chennai',
+          'Coimbatore',
+          'South Tamil Nadu',
+          'Tamil Nadu',
+          'India',
+          'United States',
+          'United Kingdom',
+          'Dubai',
+          'Australia',
+          'Africa',
+        ].map((name) => ({ '@type': 'Place', name })),
+      },
+    ],
+  };
+
   return (
     <div className="service-detail-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+      />
       {/* Editorial Hero */}
       <section className="detail-hero">
         <div className="detail-hero__glow" aria-hidden="true" />
