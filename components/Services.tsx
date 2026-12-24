@@ -54,7 +54,7 @@ export default function Services() {
                     href={`/contact?service=${encodeURIComponent(svc.formValue)}`}
                     rel="nofollow"
                   >
-                    Discuss project
+                    Discuss project<span className="sr-only"> for {svc.title}</span>
                   </Link>
                 </div>
               </div>
